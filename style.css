@@ -113,8 +113,8 @@ img { display: block; max-width: 100%; }
 a:hover .roll > span, button:hover .roll > span { transform: translateY(-100%); }
 
 /* ---------- Word masks (split text) ---------- */
-.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
-.w__in { display: inline-block; }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; perspective: 700px; }
+.w__in { display: inline-block; backface-visibility: hidden; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -1109,4 +1109,82 @@ a:hover .roll > span, button:hover .roll > span { transform: translateY(-100%); 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+
+/* ==========================================================
+   3D PLAYGROUND (Three.js physics pile)
+   ========================================================== */
+.lab { position: relative; padding: 4vh var(--g) 0; }
+.lab__marks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.lab__marks i { position: relative; width: 11px; height: 11px; }
+.lab__marks i::before, .lab__marks i::after { content: ""; position: absolute; background: var(--dim); }
+.lab__marks i::before { left: 5px; top: 0; width: 1px; height: 11px; }
+.lab__marks i::after { top: 5px; left: 0; height: 1px; width: 11px; }
+.lab__card {
+  position: relative;
+  height: min(82vh, 760px);
+  min-height: 460px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 90% at 50% 110%, rgba(255, 59, 47, 0.22), transparent 55%),
+    radial-gradient(60% 60% at 50% 40%, #1a1414, #0c0a0a 70%);
+  border: 1px solid var(--line);
+  transform-origin: 50% 30%;
+  cursor: grab;
+}
+.lab__card:active { cursor: grabbing; }
+.lab__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+.lab.is-live .lab__canvas { opacity: 1; }
+.lab__ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.lab__tag, .lab__hint, .lab__count {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.lab__tag { top: 22px; left: 24px; display: inline-flex; align-items: center; gap: 10px; }
+.lab__hint { bottom: 22px; left: 24px; }
+.lab__count { bottom: 22px; right: 24px; }
+.lab__count b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.lab__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: 0;
+  translate: 0 -50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.28em;
+  font-size: clamp(40px, 8.4vw, 150px);
+  font-weight: 800;
+  font-variation-settings: "wdth" 66;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.lab__sep { color: var(--red); mix-blend-mode: normal; }
+@media (max-width: 900px) {
+  .lab__card { height: 70svh; min-height: 420px; border-radius: 20px; }
+  .lab__title { flex-direction: column; gap: 0; font-size: 17vw; }
+  .lab__sep { display: none; }
+  .lab__hint { display: none; }
 }

@@ -412,7 +412,8 @@
   /* ---------------- Headings: word-by-word rise ---------------- */
   document.querySelectorAll("[data-split]").forEach((el) => {
     const words = splitWords(el);
-    gsap.from(words, { yPercent: 115, rotate: 5, duration: 1.3, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+    // 3D flip-up: each word swings up from below the baseline
+    gsap.from(words, { yPercent: 110, rotateX: -85, transformOrigin: "50% 0%", duration: 1.4, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
 
   /* ---------------- About text lights up as you scroll ---------------- */

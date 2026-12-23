@@ -1,0 +1,11 @@
+# Old design and unused originals — kept locally, not published
+classic-version/
+assets/pavan.jpg
+assets/profile.jpg
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+
+assets/Pavan_Kulal_Resume.pdf

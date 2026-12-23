@@ -1,47 +1,17 @@
-// Interactive 3D playground: glossy shapes that pile up and get pushed around by the cursor.
-// Three.js is only downloaded after the intro has finished and the section is close to view,
-// so it never competes with the opening animation.
+// Hero 3D scene: glossy shapes that drop into a pile and get pushed around by the cursor.
 
-const lab = document.querySelector(".lab");
-const card = lab.querySelector(".lab__card");
-const canvas = lab.querySelector(".lab__canvas");
-const countEl = lab.querySelector(".lab__count b");
+const lab = document.querySelector(".hero");
+const card = lab.querySelector(".hero__card");
+const canvas = lab.querySelector(".hero__canvas");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const small = window.matchMedia("(max-width: 900px)").matches;
+const ready = () => window.dispatchEvent(new Event("lab:ready"));
 
-/* ---------- Scroll choreography (card grows into place, title flips up) ---------- */
-if (window.gsap && window.ScrollTrigger && !reduce) {
-  gsap.fromTo(card, { scale: 0.86, borderRadius: 64 }, {
-    scale: 1, borderRadius: small ? 20 : 28, ease: "none",
-    scrollTrigger: { trigger: lab, start: "top bottom", end: "top 12%", scrub: true },
-  });
-  gsap.from(".lab__title > span", {
-    yPercent: 110, rotateX: -85, transformPerspective: 900, transformOrigin: "50% 0%",
-    duration: 1.4, stagger: 0.08, ease: "expo.out",
-    scrollTrigger: { trigger: card, start: "top 70%" },
-  });
-}
-
-/* ---------- Boot only after the intro, and only when near the viewport ---------- */
-const introDone = () =>
-  new Promise((resolve) => {
-    const check = () => (document.querySelector(".intro") ? setTimeout(check, 200) : setTimeout(resolve, 500));
-    check();
-  });
-
-introDone().then(() => {
-  const io = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      boot().catch((err) => {
-        console.warn("3D playground unavailable:", err);
-        lab.classList.add("no-webgl");
-      });
-    },
-    { rootMargin: "400px 0px" }
-  );
-  io.observe(lab);
+// The hero is on screen from the start, so the scene boots straight away; the preloader waits for it.
+boot().catch((err) => {
+  console.warn("3D hero unavailable:", err);
+  lab.classList.add("no-webgl");
+  ready();
 });
 
 async function boot() {
@@ -64,20 +34,20 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
   key.position.set(4, 6, 8);
-  const rim = new THREE.PointLight(0xff3b2f, 60, 40);
+  const rim = new THREE.PointLight(0x3b4cff, 90, 40);
   rim.position.set(-7, -5, 5);
-  const fill = new THREE.PointLight(0xffd7cf, 18, 40);
+  const fill = new THREE.PointLight(0xdfe4ff, 22, 40);
   fill.position.set(7, 3, 6);
   scene.add(key, rim, fill);
 
   /* ---------- Materials & shapes ---------- */
   const mats = {
-    red: new THREE.MeshPhysicalMaterial({ color: 0xff3b2f, metalness: 0.2, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 }),
-    black: new THREE.MeshPhysicalMaterial({ color: 0x111010, metalness: 0.35, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.1 }),
-    white: new THREE.MeshPhysicalMaterial({ color: 0xf4efec, metalness: 0, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.15 }),
+    blue: new THREE.MeshPhysicalMaterial({ color: 0x2f3fff, metalness: 0.15, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    black: new THREE.MeshPhysicalMaterial({ color: 0x0c0d12, metalness: 0.35, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    white: new THREE.MeshPhysicalMaterial({ color: 0xf2f3fa, metalness: 0, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.15 }),
     chrome: new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.1 }),
   };
-  const matBag = ["red", "red", "red", "red", "black", "black", "black", "white", "white", "chrome"];
+  const matBag = ["white", "white", "white", "white", "black", "black", "black", "blue", "blue", "blue", "chrome"];
 
   // [geometry, collision radius at scale 1]
   const shapes = [
@@ -88,25 +58,24 @@ async function boot() {
     [new THREE.CylinderGeometry(0.6, 0.6, 1.5, 40, 1), 0.92],
   ];
 
-  const N = small ? 18 : 30;
+  const N = small ? 22 : 34;
   const bodies = [];
   const rand = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < N; i++) {
     const [geo, baseR] = shapes[i % shapes.length];
     const mesh = new THREE.Mesh(geo, mats[matBag[Math.floor(Math.random() * matBag.length)]]);
-    const s = rand(0.55, 1.15);
+    const s = small ? rand(0.55, 1.1) : rand(0.7, 1.4);
     mesh.scale.setScalar(s);
     mesh.rotation.set(rand(0, 6.3), rand(0, 6.3), rand(0, 6.3));
     scene.add(mesh);
     bodies.push({
       mesh,
       r: baseR * s,
-      p: new THREE.Vector3(rand(-7, 7), rand(7, 16), rand(-1.5, 1.5)), // start above: they drop in
+      p: new THREE.Vector3(rand(-7, 7), rand(5, 11), rand(-1.5, 1.5)), // start above: they drop in
       v: new THREE.Vector3(rand(-1, 1), rand(-2, 0), 0),
       av: new THREE.Vector3(rand(-0.6, 0.6), rand(-0.6, 0.6), rand(-0.6, 0.6)),
     });
   }
-  countEl.textContent = String(N).padStart(2, "0");
 
   /* ---------- Sizing ---------- */
   let halfW = 8, halfH = 4.8;
@@ -156,7 +125,7 @@ async function boot() {
     const damp = Math.pow(0.12, dt);
     for (const b of bodies) {
       // spring toward a wide, flat pile in the middle of the card
-      b.v.x += -b.p.x * 1.4 * dt;
+      b.v.x += -b.p.x * 0.9 * dt;
       b.v.y += -b.p.y * 2.6 * dt;
       b.v.z += -b.p.z * 7 * dt;
       if (mouse.active) {
@@ -226,6 +195,7 @@ async function boot() {
     for (let i = 0; i < 900; i++) step(1 / 60);
     renderer.render(scene, camera);
     lab.classList.add("is-live");
+    ready();
     return;
   }
 
@@ -243,5 +213,5 @@ async function boot() {
     const r = card.getBoundingClientRect();
     setRunning(!document.hidden && r.bottom > 0 && r.top < window.innerHeight);
   });
-  requestAnimationFrame(() => lab.classList.add("is-live"));
+  requestAnimationFrame(() => requestAnimationFrame(() => { lab.classList.add("is-live"); ready(); }));
 }

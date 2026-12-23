@@ -357,6 +357,19 @@
       onEnter: (els) => gsap.from(els, { y: 30, autoAlpha: 0, duration: 1, stagger: 0.06, ease: "expo.out" }),
     });
 
+    // photo and name drift apart as you scroll past the hero
+    gsap.to(".hero__photo", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    gsap.to(".hero__name", { yPercent: -35, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    if (window.matchMedia("(hover: hover)").matches) {
+      const card = document.querySelector(".hero__card");
+      const px = gsap.quickTo(".hero__photo", "x", { duration: 1.2, ease: "power3" });
+      const nx = gsap.quickTo(".hero__name", "x", { duration: 1.6, ease: "power3" });
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect(), k = (e.clientX - r.left) / r.width - 0.5;
+        px(k * -18); nx(k * 30);
+      });
+    }
+
     // hero card eases back slightly as you leave it
     gsap.to(".hero__card", {
       scale: 0.94, borderRadius: 40, ease: "none",
@@ -438,6 +451,8 @@
       .to(".hero__card", { scale: 1, duration: 1.6, ease: "expo.out" }, "<0.35")
       .to(".nav", { opacity: 1, duration: 0.8, ease: "power2.out" }, "<0.3")
       .from(".nav > *", { y: -20, duration: 1, stagger: 0.08, ease: "expo.out" }, "<")
+      .from(".hero__photo", { yPercent: 14, autoAlpha: 0, duration: 1.6, ease: "expo.out" }, "<")
+      .from(".hero__name", { yPercent: 40, autoAlpha: 0, duration: 1.6, ease: "expo.out" }, "<0.1")
       .from(".hero__meta span, .hero__hint, .marks > *", { y: 16, autoAlpha: 0, duration: 0.9, stagger: 0.05, ease: "expo.out" }, "<0.2");
   });
 })();

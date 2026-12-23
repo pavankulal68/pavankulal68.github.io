@@ -69,6 +69,7 @@ async function boot() {
     mesh.rotation.set(rand(0, 6.3), rand(0, 6.3), rand(0, 6.3));
     scene.add(mesh);
     bodies.push({
+      side: i % 2 ? 1 : -1,
       mesh,
       r: baseR * s,
       p: new THREE.Vector3(rand(-7, 7), rand(5, 11), rand(-1.5, 1.5)), // start above: they drop in
@@ -124,9 +125,12 @@ async function boot() {
   const step = (dt) => {
     const damp = Math.pow(0.12, dt);
     for (const b of bodies) {
-      // spring toward a wide, flat pile in the middle of the card
-      b.v.x += -b.p.x * 0.9 * dt;
-      b.v.y += -b.p.y * 2.6 * dt;
+      // spring toward two piles flanking the photo (desktop) or one pile up top (portrait)
+      const portrait = camera.aspect < 1;
+      const tx = portrait ? 0 : b.side * halfW * 0.56;
+      const ty = portrait ? halfH * 0.42 : -halfH * 0.05;
+      b.v.x += -(b.p.x - tx) * (portrait ? 0.9 : 1.6) * dt;
+      b.v.y += -(b.p.y - ty) * 2.6 * dt;
       b.v.z += -b.p.z * 7 * dt;
       if (mouse.active) {
         const dx = b.p.x - mouse.x, dy = b.p.y - mouse.y, d = Math.hypot(dx, dy) || 0.001, R = 2.6 + b.r;

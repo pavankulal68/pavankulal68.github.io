@@ -50,6 +50,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/pavan-cutout.webp" />
   <link rel="stylesheet" href="style.css" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -92,7 +93,9 @@
     <section class="hero" id="top">
       <h1 class="sr-only">Pavan Kulal, full-stack developer and embedded systems engineer</h1>
       <div class="hero__card">
+        <div class="hero__name" aria-hidden="true">PAVAN</div>
         <canvas class="hero__canvas" aria-hidden="true"></canvas>
+        <img class="hero__photo" src="assets/pavan-cutout.webp" alt="Pavan Kulal" width="1024" height="1436" fetchpriority="high" />
         <div class="hero__meta">
           <span>Pavan Kulal</span>
           <span>Full-stack · Embedded · SP &amp; AI</span>

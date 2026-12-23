@@ -209,7 +209,48 @@ html:not(.js) .loader { display: none; }
   isolation: isolate;
   touch-action: pan-y;
 }
-.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero__canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+.hero__name {
+  position: absolute;
+  left: 0; right: 0; top: 6%;
+  text-align: center;
+  font-size: min(27vw, 44vh);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe3ff 45%, #7f8dff 100%);
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  -webkit-background-clip: text;
+  background-clip: text;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.hero__photo {
+  position: absolute;
+  z-index: 3;
+  left: 0; right: 0;
+  bottom: 0;
+  height: 94%;
+  width: auto;
+  max-width: none;
+  margin: 0 auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+  will-change: transform;
+}
+.hero__card::before {
+  /* fades the bottom so the caption stays readable over the photo */
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+  z-index: 4;
+  background: linear-gradient(transparent, rgba(5, 5, 8, 0.75));
+  pointer-events: none;
+}
+.hero__meta, .hero__hint { z-index: 5; }
 .hero__meta, .hero__hint {
   position: absolute;
   bottom: clamp(16px, 2vw, 26px);
@@ -645,6 +686,8 @@ html.js .hero__card { transform: scale(0.9); }
   .lightbox figure { grid-column: 1 / -1; grid-row: 1; }
   .lightbox__prev { justify-self: end; }
   .hero__hint { display: none; }
+  .hero__name { top: 9%; font-size: 27vw; }
+  .hero__photo { height: 72%; }
 }
 @media (max-width: 520px) {
   .nav .pill--round { display: none; }

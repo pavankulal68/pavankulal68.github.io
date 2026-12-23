@@ -223,7 +223,7 @@ html:not(.js) .loader { display: none; }
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
   -webkit-background-clip: text;
   background-clip: text;
-  z-index: 2;
+  z-index: 0;
   pointer-events: none;
   user-select: none;
   will-change: transform;
@@ -691,6 +691,9 @@ html.js .hero__card { transform: scale(0.9); }
 }
 @media (max-width: 520px) {
   .nav .pill--round { display: none; }
+  .nav__logo { font-size: 15px; letter-spacing: 0.02em; }
+  .nav__right { gap: 6px; }
+  .nav .pill { padding: 0 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

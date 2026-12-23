@@ -58,13 +58,13 @@ async function boot() {
     [new THREE.CylinderGeometry(0.6, 0.6, 1.5, 40, 1), 0.92],
   ];
 
-  const N = small ? 22 : 34;
+  const N = small ? 16 : 34;
   const bodies = [];
   const rand = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < N; i++) {
     const [geo, baseR] = shapes[i % shapes.length];
     const mesh = new THREE.Mesh(geo, mats[matBag[Math.floor(Math.random() * matBag.length)]]);
-    const s = small ? rand(0.55, 1.1) : rand(0.7, 1.4);
+    const s = small ? rand(0.45, 0.9) : rand(0.7, 1.4);
     mesh.scale.setScalar(s);
     mesh.rotation.set(rand(0, 6.3), rand(0, 6.3), rand(0, 6.3));
     scene.add(mesh);
